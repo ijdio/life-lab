@@ -333,7 +333,7 @@ window.LifeLab = (() => {
     const [w, h] = canvasSize(canvas);
     canvas.width = w; canvas.height = h;
     const ctx = def.kind === 'webgl2'
-      ? canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' })
+      ? canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: true })
       : canvas.getContext('2d');
     if (!ctx) {
       showMsg('This world needs WebGL2, which this browser refused.<br>On Linux Chrome try: <code>--enable-unsafe-webgpu --enable-features=Vulkan --ignore-gpu-blocklist</code>');
@@ -942,25 +942,18 @@ window.LifeLab = (() => {
   function randomGenome(rng) {
     const f = rng();
     let R, T, mu, ratio, beta;
-    if (f < 0.45) {            // Orbium neighbourhood
+    if (f < 0.5) {             // Orbium neighbourhood, widened a little: living cell-like colonies
       R = 10 + ((rng() * 4) | 0); T = 8 + ((rng() * 5) | 0);
-      mu = U.clamp(0.15 + U.gauss(rng) * 0.012, 0.12, 0.19);
-      ratio = 0.1 + U.gauss(rng) * 0.008; beta = [1];
-    } else if (f < 0.75) {     // multi-ring shells: bigger, rotating creatures
-      R = 11 + ((rng() * 3) | 0); T = 8 + ((rng() * 5) | 0);
-      mu = 0.2 + rng() * 0.12; ratio = U.lerp(0.11, 0.14, rng());
-      const nb = 2 + ((rng() * 2) | 0);
-      beta = [1];
-      for (let i = 1; i < nb; i++) beta.push(U.lerp(0.4, 0.9, rng()));
-      if (rng() < 0.5) beta.reverse();
-    } else {                   // the complex river
-      R = 9 + ((rng() * 5) | 0); T = 7 + ((rng() * 7) | 0);
-      mu = U.lerp(0.12, 0.3, rng()); ratio = U.lerp(1 / 10, 1 / 7, rng());
-      beta = rng() < 0.6 ? [1] : [1, U.lerp(0.4, 0.9, rng())];
+      mu = U.clamp(0.15 + U.gauss(rng) * 0.015, 0.12, 0.19);
+      ratio = U.lerp(0.14, 0.167, rng()); beta = [1];
+    } else {                   // slightly higher mu needs a broader growth window to survive
+      R = 10 + ((rng() * 4) | 0); T = 8 + ((rng() * 5) | 0);
+      mu = U.lerp(0.165, 0.21, rng()); ratio = U.lerp(0.15, 1 / 6, rng());
+      beta = rng() < 0.85 ? [1] : [1, U.lerp(0.5, 0.9, rng())];
     }
     return tidy(normalize({
       R, T, mu, sigma: mu * ratio, beta,
-      climate: { amp: U.lerp(0.04, 0.14, rng()), scale: U.lerp(0.6, 1.5, rng()), speed: U.lerp(0.004, 0.014, rng()) },
+      climate: { amp: U.lerp(0.08, 0.18, rng()), scale: U.lerp(0.6, 1.5, rng()), speed: U.lerp(0.004, 0.014, rng()) },
       palette: { i: (rng() * U.palettes.length) | 0, jit: [0, 0, 0].map(() => (rng() - 0.5) * 0.12) },
     }));
   }
@@ -1118,10 +1111,10 @@ window.LifeLab = (() => {
       gl += texture(uA, uv + d * 3.0).r + texture(uA, uv + d * 8.0).r * 0.8;
     }
     gl /= 14.4;
-    float t = uHue + 0.55 * a + 0.16 * G;
-    vec3 col = pal(t) * (pow(a, 1.15) * 1.25) * (0.55 + 0.75 * lam);
+    float t = uHue + 0.4 * a + 0.12 * G;
+    vec3 col = pal(t) * (pow(a, 0.75) * 1.7) * (0.5 + 0.85 * lam);
     col += pal(t + 0.12) * rim * a * 0.9;
-    col += pal(uHue + 0.35) * gl * 0.75;
+    col += pal(uHue + 0.3) * gl * 1.3;
     float nearA = clamp(a + gl * 3.0, 0.0, 1.0);
     col += vec3(0.85, 0.42, 0.14) * pow(max(G, 0.0), 1.5) * 0.22 * (0.25 + a);
     col += vec3(0.04, 0.17, 0.42) * max(-G, 0.0) * 0.12 * nearA;
@@ -1247,7 +1240,7 @@ window.LifeLab = (() => {
         qBlob(rng() * sw, rng() * sh, genome.R * U.lerp(1.4, 2.4, rng()), U.lerp(0.3, 1, rng()), 1);
       }
     }
-    const fullCount = () => U.clamp(Math.round(sw * sh / 22000), 4, 14);
+    const fullCount = () => U.clamp(Math.round(sw * sh / 9000), 8, 30);
     function reset() { clearField(); seedBlobs(fullCount()); flushBlobs(); }
     uploadKernel();
     reset();
@@ -1267,7 +1260,7 @@ window.LifeLab = (() => {
       for (let i = 0; i < rBuf.length; i += 4) s += rBuf[i];
       const mean = s / 4096 / 255 / 8;
       if (mean > 0.55) { clearField(); seedBlobs(fullCount()); }
-      else if (mean < 0.008) seedBlobs(Math.max(3, fullCount() >> 1));
+      else if (mean < 0.03) seedBlobs(Math.max(4, fullCount() >> 1));
     }
 
     function frame(dt, t) {
@@ -2331,7 +2324,7 @@ window.LifeLab = (() => {
       gl += S(q + d * 3.5).y + S(q + d * 8.0).y * 0.8;
     }
     gl /= 14.4;
-    float t = uHue + 0.85 * v + 0.35 * (1.0 - A);
+    float t = uHue + 0.45 * v + 0.2 * (1.0 - A);
     vec3 col = pal(t) * pow(v, 0.9) * 1.35 * mix(1.0, clamp(lam, 0.2, 1.7), 0.8 * uShade);
     col += vec3(1.0, 0.92, 0.82) * spec * 0.55 * uShade * smoothstep(0.03, 0.15, B);
     float sh = clamp(s.z * 70.0, -1.0, 1.0);
@@ -2452,7 +2445,7 @@ window.LifeLab = (() => {
     function patches(n) {
       for (let i = 0; i < n; i++) queue.push([rng() * sw, rng() * sh, U.lerp(3, 7, rng()), 1]);
     }
-    const fullCount = () => U.clamp(Math.round(sw * sh / 14000), 6, 28);
+    const fullCount = () => U.clamp(Math.round(sw * sh / 9000), 8, 40);
     function clearField() {
       gl.clearColor(1, 0, 0, 1);
       for (const o of [pp.read, pp.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, o.fb); gl.clear(gl.COLOR_BUFFER_BIT); }
