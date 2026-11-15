@@ -3,7 +3,23 @@
    Usage: node tools/smoke.cjs [simId ...]   (default: all tabs) */
 const path = require('path');
 const fs = require('fs');
-const { chromium } = require('playwright');
+const { execSync } = require('child_process');
+function loadPlaywright() {
+  try { return require('playwright'); } catch (e) {}
+  // borrow an installed copy (Set has no global playwright)
+  const candidates = [
+    '/home/deck/Dev/flame-lab/app/node_modules/playwright',
+    ...(() => {
+      try {
+        return execSync('ls -d /home/deck/Dev/fire-flock/apps/hollows/node_modules/.pnpm/playwright@*/node_modules/playwright 2>/dev/null')
+          .toString().trim().split('\n');
+      } catch (e) { return []; }
+    })(),
+  ];
+  for (const c of candidates) { try { return require(c); } catch (e) {} }
+  throw new Error('playwright not found; pnpm add -D playwright or adjust candidates in tools/smoke.cjs');
+}
+const { chromium } = loadPlaywright();
 
 (async () => {
   const root = path.resolve(__dirname, '..');

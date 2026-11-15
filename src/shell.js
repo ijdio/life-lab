@@ -169,7 +169,7 @@ window.LifeLab = (() => {
     const [w, h] = canvasSize(canvas);
     canvas.width = w; canvas.height = h;
     const ctx = def.kind === 'webgl2'
-      ? canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' })
+      ? canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: true })
       : canvas.getContext('2d');
     if (!ctx) {
       showMsg('This world needs WebGL2, which this browser refused.<br>On Linux Chrome try: <code>--enable-unsafe-webgpu --enable-features=Vulkan --ignore-gpu-blocklist</code>');
