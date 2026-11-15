@@ -1,0 +1,41 @@
+<main id="stage"><div id="msg" hidden></div><div id="fade"></div></main>
+
+<header id="topbar" class="ui">
+  <div id="brand">Life<i>·</i>Lab</div>
+  <nav id="tabs" aria-label="simulations"></nav>
+  <div id="topbtns">
+    <button class="btn" id="b-about" title="about this simulation (I)">about</button>
+    <button class="btn" id="b-kiosk" title="screensaver mode (K)">drift</button>
+    <button class="btn" id="b-full" title="fullscreen (F)">full</button>
+  </div>
+</header>
+
+<div id="hud" class="ui">
+  <div class="t"></div>
+  <div class="g"></div>
+  <div class="fps"></div>
+</div>
+
+<div id="genebar" class="ui">
+  <button class="btn" id="b-like"  title="keep this genome for breeding (L)">♥ like</button>
+  <button class="btn" id="b-mut"   title="mutate (M)">mutate</button>
+  <button class="btn" id="b-breed" title="child of two liked genomes (B)">breed</button>
+  <button class="btn" id="b-rand"  title="new random genome (R)">random</button>
+  <button class="btn" id="b-pause" title="pause (Space)">pause</button>
+</div>
+
+<aside id="about" class="ui">
+  <h2></h2>
+  <div class="tag"></div>
+  <div class="body"></div>
+  <pre id="gjson"></pre>
+  <div class="keys">
+    <b>←/→</b> switch world · <b>L</b> like · <b>M</b> mutate · <b>B</b> breed · <b>R</b> random ·
+    <b>Space</b> pause · <b>C</b> copy genome · <b>H</b> hide UI · <b>K</b> drift (screensaver) ·
+    <b>F</b> fullscreen · touch the canvas to stir it.<br><br>
+    Gamepad: <b>LB/RB</b> switch · <b>A</b> like · <b>Y</b> mutate · <b>RT</b> breed · <b>X</b> random ·
+    <b>Start</b> pause · <b>Select</b> hide UI.
+  </div>
+</aside>
+
+<div id="toast"></div>
