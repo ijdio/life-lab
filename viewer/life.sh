@@ -1,6 +1,6 @@
 #!/bin/bash
 # Life Lab: full-screen emergence screensaver. Steam (Game Mode) runs this as a non-Steam shortcut.
-# Mirrors flame-lab/viewer/flames.sh: Flatpak Chrome, kiosk, own profile, read-only repo access.
+# Flatpak Chrome in kiosk mode, with its own profile and read-only access to this folder.
 DIR="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
 PROFILE="$HOME/.var/app/com.google.Chrome/data/lifelab-profile"
 flatpak run --filesystem="$DIR":ro --filesystem=/run/udev:ro com.google.Chrome \
