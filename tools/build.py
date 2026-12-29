@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Compose index.html (standalone, offline) and dist/artifact.html (claude.ai artifact body)
-from src/. No dependencies. Usage: python3 tools/build.py"""
+"""Compose index.html (standalone, offline) and dist/artifact.html (the same page without
+the document skeleton) from src/. No dependencies. Usage: python3 tools/build.py"""
 import pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -9,6 +9,10 @@ SRC = ROOT / "src"
 SIM_ORDER = ["embers", "lagoon", "primordium", "mycelium", "alembic", "drift"]
 
 TITLE = "Life Lab"
+META = ('<meta name="description" content="Six small universes of emergent life in one page. Like, mutate and breed them.">\n'
+        '<meta property="og:title" content="Life Lab">\n'
+        '<meta property="og:description" content="Six small universes of emergent life in one page.">\n'
+        '<meta property="og:image" content="https://ijdio.github.io/life-lab/worlds.jpg">')
 FONTS = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?'
          'family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif&display=swap">')
 
@@ -37,7 +41,7 @@ def main():
     (ROOT / "index.html").write_text(
         "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-        f"{head}\n</head>\n<body>\n{content}</body>\n</html>\n",
+        f"{META}\n{head}\n</head>\n<body>\n{content}</body>\n</html>\n",
         encoding="utf-8")
     dist = ROOT / "dist"
     dist.mkdir(exist_ok=True)
